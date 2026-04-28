@@ -1,0 +1,353 @@
+server:
+  port: 8080
+  servlet:
+    session:
+      timeout: 30m
+  compression:
+    enabled: true
+    mime-types: text/json,application/json,text/html,text/xml,text/javascript,text/css,text/plain
+    min-response-size: 4096
+spring:
+  application:
+    name: e-urban-management-service
+  profiles:
+    active: local
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+---
+#-------------- sctelcp-common-utils-starter 配置 ---------------#
+#配置RestTemplateConfiger线程参数
+http:
+  client:
+    connectTimeout: 1000
+    connectionRequestTimeout: 60000
+    defaultMaxPerRoute: 50
+    maxTotal: 200
+    socketTimeout: 60000
+    validateAfterInactivity: 3000
+
+---
+#-------------- sctelcp-common-core-starter 配置 ---------------#
+# mybatis-plus操作数据库存储加解密
+secret:
+  mybatis:
+    # 代表启用自定义mybatis-plus拦截器
+    enable: true
+    algorithm: AES
+    key: MRhnXx5wfzndJE0dbAGeHFdxBA27krGW
+    iv: RjNGbMpYsQmNaQpe2xrrrTHfPPbmfCBQ
+
+# mybatis-plus配置
+mybatis-plus:
+  mapper-locations: classpath*:com/sctelcp/**/*Dao.xml
+  configuration:
+    #是否开启自动驼峰命名规则（camel case）映射，即从经典数据库列名 A_COLUMN 到经典 Java 属性名 aColumn 的类似映射。
+    map-underscore-to-camel-case: true
+    #开启控制台 SQL 日志打印
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+  #    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    db-config:
+      logic-delete-field: delFlag
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  # 业务端自行配置, 需要配置修改数据库驱动依赖和数据库链接
+  db-type: MYSQL
+
+# 自定义线程池：默认值，可以不配置
+threadPool:
+  # 开启线程池
+  enabled: true
+  corePoolSize: 5
+  keepAliveTime: 60
+  maximumPoolSize: 30
+  workQueue: 64
+
+# Spring Jackson序列化配置
+spring:
+  jackson:
+    serialization:
+      # 是否将日期写为时间戳 (com.sctelcp.common.core.config.ObjectMapperConfig)
+      write-dates-as-timestamps: true
+    # 推送前端时，将数字转为字符串
+    generator:
+      write-numbers-as-strings: true
+    timeZone: GMT+8
+
+---
+#-------------- sctelcp-common-cache-starter 配置 ---------------#
+# 缓存地址
+redisAddr: 218.89.82.92:36379
+redisPwd: Ncdx@24
+# ctgjedis
+username:
+password:
+
+spring:
+  data:
+    # 缓存配置
+    redis:
+      # 启用缓存
+      enable: true
+      # 客户端类型
+      impl: redisson
+      # 缓存前缀
+      keyPrefix: cirrus
+      cluster:
+        nodes: ${redisAddr}
+      password: ${redisPwd}
+      database: 0
+  redisson:
+    # 缓存模式，有三种single，cluster，MasterSlave三种模式
+    mode: single
+    # mode=signle时必须指定该参数，表示节点地址
+    single: ${redisAddr}
+    # mode=MasterSlave时必须指定该参数，表示主机地址
+    master: ${redisAddr}
+    # mode=MasterSlave时必须指定该参数，表示从机地址，逗号隔开
+    slave: ${redisAddr}
+    # 设置用于读操作的节点，默认的是slave节点
+    readMode: MASTER             #设置用于读操作的节点，默认的是slave节点
+    scanInterval: 1000           #redis集群扫描间隔，默认值5000，单位毫秒
+    masterConnectionMinimumIdleSize: 10   #redis主节点最小的空闲连接数，默认24
+    slaveConnectionMinimumIdleSize: 10    #redis订阅频道的最小空闲连接池大小，默认24
+    masterConnectionPoolSize: 500         #redis主节点连接池大小 默认64
+    slaveConnectionPoolSize: 500          #每个从节点的从属服务器连接数大小，默认64
+    timeout: 30000                        #redis服务器影响超时时间，命令发送成功开始倒计时
+    connectTimeout: 30000                 #连接到服务起的超时时间
+    idleConnectionTimeout: 10000          #空闲连接超时时间
+    pingConnectionInterval: 30000         #每个连接到redis的ping命令发送间隔时间
+    retryAttempts: 3                      #redis命令重试次数
+    retryInterval: 1500                   #重试时间间隔
+    failedSlaveCheckInterval: 1500        #从节点失联重试间隔时间，单位毫秒
+    failedSlaveReconnectionInterval: 1500 #从节点失联重连间隔时间，单位毫秒
+  ctgjedis:
+    password: ${password}
+    username: ${username}
+    # 组名称(根据项目名来定义与申请资源)
+    groupName:
+    #当前客户端名称(根据项目名来定义与申请资源)
+    clientName:
+  jedis:
+    # 缓存模式，有single，cluster两种模式
+    mode: single
+    # mode=signle时需要必须指定该参数，表示节点地址
+    single: ${redisAddr}
+    maxTotal: 10
+    maxIdle: 10
+    minIdle: 3
+    maxWaitMillis: 3000
+---
+#-------------- sctelcp-common-object-storage-starter 配置 ---------------#
+#对像存储地址
+oss:
+  # 开启存储服务
+  enable: false
+  # 大文件上传使用，未配置，不启用大文件上传
+  #uploadPartRootPath: 临时文件块存储路径
+
+  # ceph模式
+  storageType: ceph
+  accesskey:
+  secretkey:
+  endpoint:
+  #文件数据存放桶名
+  defaultBucketName: yfdz
+  #文件存储前缀设置(可以满足交叉备份规则[两台机器的互备场景])，所以启动数据目录存储前缀；其他情况则使用默认值：/ 即，忽略前缀规则
+  pathPrefix: /
+  #连接的生命周期总时长(毫秒)
+  connectionTTL: -1
+  #连接的最大空间时间(毫秒)
+  connectionMaxIdleMillis: 60000
+  #连接创建等待的超时时间(毫秒)不推荐设置为0
+  connectionTimeout: 10000
+  #最大连接数
+  maxConnections: 100
+  #发生错误时最大尝试次数
+  maxErrorRetry: 1
+
+#上传附件白名单扩展名
+whitelist:
+  upload:
+    extNames: doc;docx;xlsx;xls;pdf;rar;jpg;png;zip;jpeg;json;ftl
+
+---
+#-------------- sctelcp-common-mq-starter 配置 ---------------#
+# Kafka 配置，只是增加了开关，完整配置请参考官方文档
+spring:
+  kafka:
+    # 自定义配置: 是否启用 Kafka 配置
+    enabled: false
+
+# rocketmq 配置只是解构，需要根据需要配置
+#rocketmq:
+#  name-server:
+#  producer:
+#    group:
+#    #默认是3秒
+#    sendMessageTimeout: 10000
+#    access-key:
+#    secret-key:
+#  consumer:
+#    group:
+#    access-key:
+#    secret-key:
+
+---
+#-------------- sctelcp-message-api-starter 配置 ---------------#
+spring:
+  mail:
+    # 不启用邮箱
+    enabled: false
+
+# 短信服务配置
+sms:
+  # 短信服务实现选择：ryd(融易达)、tyfo(天虎云商)
+  impl: "ryd"
+  # 融易达短信服务配置
+  ryd:
+    sendUrl: https://ryd.189store.com/http/send
+    appId:
+    appKey:
+  # 天虎云商短信服务配置
+  tyfo:
+    sendUrl:
+    signkey:
+    loginname:
+    password:
+    appsecret:
+---
+#-------------- sctelcp-server-plugins-starter 配置 ---------------#
+# 审计日志配置
+auditLog:
+  # 默认xxx代表关闭，实现方式，可选值: redis, rocketMq
+  impl: xxx
+
+# 字典缓存刷新配置
+#mq:
+#  refreshCache:
+#    topic:
+#      name: refreshDictCache
+#  auditLog:
+#    topic:
+#      name: auditLogTopic
+#    # 应用ID
+#    appId:
+#    # 应用名称
+#    appName:
+---
+#-------------- sctelcp-common-security-starter 配置 ---------------#
+security:
+  # 必须启用安全功能，否则无法运行
+  enabled: true
+  oauth2:
+    client:
+      clientId: sctelcp
+      clientSecret: cca2d3ae7c54bf8e3853
+      ignoreUrls: .*(\w?/token/logout).*,.*(\w?/login).*,.*(\w?/publicKey).*,.*(\w?/ping).*,.*(\w?/oauth2/token).*,.*(\w?/user/api/user/resetPassword).*,.*(\w?/public/info).*,.*(\w?/user/api/user/registered).*,.*(\w?/gateway/api/code).*,.*(\w?/gateway/api/code/check).*,.*(\w?/gateway/api/send/mobile/code).*,.*(\w?/oss/upload).*,.*(\w?/oss/download).*,.*(\w?/oss/url).*,.*(\w?/attendance/remindSetting/sendClockRemind).*,.*(\w?/attendance/attendanceRecord/autoCheckAbsentee).*,.*(\w?/attendance/routineWork/checkAndUpdateAssertStatus).*,.*(\w?/attendance/routineWork/updateNextDeadlineDate).*,.*(\w?/attendance/routineWork/distributeRoutineWorkToUsers).*,.*(\w?/attendance/workday/initYearCalendar).*,.*(\w?/citymanagement/dailyWork/checkAndUpdateOverdueStatus).*,.*(\w?/citymanagement/task/checkOverdue).*,.*(\w?/party/activity/checkRegisterStatus).*,.*(\w?/seekLink/refreshToken).*,.*(\w?/seekLink/getDeviceListByOrg).*,.*(\w?/seekLink/batchDeviceStatus).*,.*(\w?/seekLink/getLastRegions).*,.*(\w?/seekLink/callback).*,,.*(\w?/personnelmanagement/perFaceIssue/getUserPhone).*
+---
+#-------------- sctelcp-user-api-service-starter 配置 ---------------#
+# 配置user-api系统配置
+app:
+  org:
+    # 配置组织编码层级切分字符长度(默认2)
+    code-filter-length: 2
+---
+#-------------- sctelcp-auth-service-starter 配置 ---------------#
+spring:
+  freemarker:
+    allow-request-override: false
+    allow-session-override: false
+    cache: true
+    charset: UTF-8
+    check-template-location: true
+    content-type: text/html
+    enabled: true
+    expose-request-attributes: false
+    expose-session-attributes: false
+    expose-spring-macro-helpers: true
+    prefer-file-system-access: true
+    suffix: .ftl
+    template-loader-path: classpath:/templates/
+#Oauth2相关信息配置-新增
+security:
+  user:
+    auth:
+      # 最大允许错误登陆次数
+      login-error-times: 5
+      # 默认自动过期时间(秒),表示在此时间内如果错误次数大于loginErrorTimes值，则锁定用户
+      automatic-expiration-time: 300
+      # 锁定用户时长(秒)
+      memory-lock-time: 300
+---
+#-------------- sctelcp-gateway-service-starter 配置 ---------------#
+#验证码配置
+aj:
+  captcha:
+    cache-type: redis
+    water-mark: E城管
+    #校验滑动拼图允许误差偏移量(默认5像素)
+    slip-offset: 10
+#验证码相关配置
+verification:
+  code:
+    #图形验证码开关
+    newImageCode: true
+    #验证码模式状态
+    enable: false
+    #验证码类型，默认是滑块
+    image-code-type: blockPuzzle
+    #发送验证码的服务地址
+    send-code-url: /send/mobile/code
+    #不作验证码校验的白名单
+    white-list:
+    #验证码消息模型
+    template: "【E城管】{0}验证码：{1}，请勿转发，5分钟内有效！"
+    #验证码有效时间长(秒)，默认有效期调整为5分钟
+    valid-time: 300
+# 注册配置
+register:
+  properties:
+    enable: true
+    registered-url: "/user/register"
+#与服务端交付全局加解密配置
+security:
+  decrypt:
+    request:
+      # 是否开启加解密功能
+      enable: true
+      # 定义加解密算法类型(只能是对称加密算法)
+      algorithm-type: sm4
+      # 对称加密算法密钥
+      secretKey: StQonzFuQH+Lh2b2B5y20A==
+      # 加密后数据编码格式,支持 hex 和 base64
+      encrypt-code: hex
+      # 不做加解密操作的URL地址集
+      whites: .*(\w?/attachment/download).*,.*(\w?/attachment/saveAttach).*,.*(\w?/actuator/mappings).*,.*(\w?/batch/upload).*,.*(\w?/resourceControllerRef/import/refs).*,.*(\w?/common/document/downloadDocument),.*(\w?/personnelmanagement/perFaceIssue/getUserPhone).*,.*(\w?/attendance/remindSetting/sendClockRemind).*,.*(\w?/attendance/attendanceRecord/autoCheckAbsentee).*,.*(\w?/attendance/routineWork/checkAndUpdateAssertStatus).*,.*(\w?/attendance/routineWork/updateNextDeadlineDate).*,.*(\w?/attendance/routineWork/distributeRoutineWorkToUsers).*,.*(\w?/attendance/workday/initYearCalendar).*,.*(\w?/citymanagement/dailyWork/checkAndUpdateOverdueStatus).*,.*(\w?/citymanagement/task/checkOverdue).*,.*(\w?/party/activity/checkRegisterStatus).*,.*(\w?/seekLink/refreshToken).*,.*(\w?/seekLink/getDeviceListByOrg).*,.*(\w?/seekLink/batchDeviceStatus).*,.*(\w?/seekLink/getLastRegions).*
+# 安全加密的相关配置-底座默认匹配
+secret:
+  # key用于集成第三方系统用户自动登录时使用的密钥
+  key: ffcba832-c732-43b8-9721-997298758dc5
+  authorization: Basic c2N0ZWxjcDpjY2EyZDNhZTdjNTRiZjhlMzg1Mw==
+  tenant_id: 0
+  sm2:
+    # sm2非对称加密
+    privateKey: 308193020100301306072a8648ce3d020106082a811ccf5501822d04793077020101042015e7562790bf616ab4d04b897380e1be32a0b06b0797cd2084e4325e6f19438fa00a06082a811ccf5501822da14403420004a2165e44d3b1000c74e2bee295a20e2b2a8a1f0ae9d2dad66d1a794e8bf54e1b7385dc0431c5062b5939377ff7fcdd3ea805adedde93990cc88aace53533d80a
+    publicKey: 04a2165e44d3b1000c74e2bee295a20e2b2a8a1f0ae9d2dad66d1a794e8bf54e1b7385dc0431c5062b5939377ff7fcdd3ea805adedde93990cc88aace53533d80a
+
+---
+#-------------- 默认日志类别 ---------------#
+#日志相关配置
+logging:
+  config: classpath:logback-spring.xml
+  level:
+    com.sctelcp: info
+---
+#-------------- 端点 ---------------#
+management:
+  endpoints:
+    web:
+      exposure:
+        include: mappings

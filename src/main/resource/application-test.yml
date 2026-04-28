@@ -1,0 +1,129 @@
+# 本页为自己个性化配置，会覆盖application.yml中的配置
+# 启动端口
+server:
+  port: 9090
+
+# 缓存地址
+redisAddr: 218.89.82.92:36379
+redisPwd: Ncdx@24
+
+#数据库地址
+mysqlAddr: 218.89.82.92:33106
+mysqlUser: root
+mysqlPwd: Ncdx@24
+
+spring:
+  application:
+    name: e-urban-management-service
+---
+# 数据源
+spring:
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      username: ${mysqlUser}
+      password: ${mysqlPwd}
+      url: jdbc:mysql://${mysqlAddr}/e-urban-management?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true
+      # 初始化连接数
+      initial-size: 5
+      # 最小空闲连接数
+      min-idle: 5
+      # 最大连接数
+      max-active: 20
+      # 配置获取连接等待超时的时间
+      max-wait: 60000
+      # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位是毫秒
+      time-between-eviction-runs-millis: 60000
+      # 连接在连接池中保持空闲的最小时间，然后可以被移除，单位是毫秒
+      min-evictable-idle-time-millis: 300000
+      # 连接池中的连接，在池内空闲时间超过minEvictableIdleTimeMillis之后，执行validationQuery检测连接是否有效。检测到的无效连接将会被从池中移除
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+      # 用于验证连接有效性的SQL查询
+      validation-query: SELECT 1
+      # 是否开启保活机制
+      keep-alive: true
+      # 连接池维护线程每次获取连接的最大等待时间
+      connection-properties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000
+---
+# 缓存
+spring:
+  data:
+    # 缓存配置
+    redis:
+      # 启用缓存
+      enable: true
+      # 客户端类型
+      impl: redisson
+      # 缓存前缀
+      keyPrefix: e-urban
+      cluster:
+        nodes: ${redisAddr}
+      password: ${redisPwd}
+      database: 1
+---
+oss:
+  # 开启存储服务
+  enable: true
+  # ceph模式
+  storageType: ceph
+  accesskey: minioadmin
+  secretkey: Ncdx@@24
+  endpoint: http://218.89.82.92:39001
+  #文件数据存放桶名
+  defaultBucketName: e-urban
+
+
+---
+# 短信服务配置
+sms:
+  # 关闭短信服务
+  impl: ryd
+
+#验证码相关配置
+verification:
+  code:
+    #验证码模式状态
+    enable: false
+
+#与服务端交付全局加解密配置
+security:
+  decrypt:
+    request:
+      # 是否开启加解密功能
+      enable: false
+
+# 安全加密的相关配置-底座默认匹配
+secret:
+  # key用于集成第三方系统用户自动登录时使用的密钥
+  key: ffcba832-c732-43b8-9721-997298758dc5
+  authorization: Basic c2N0ZWxjcDpjY2EyZDNhZTdjNTRiZjhlMzg1Mw==
+  tenant_id: 0
+  sm2:
+    # sm2非对称加密
+    privateKey: 308193020100301306072a8648ce3d020106082a811ccf5501822d04793077020101042015e7562790bf616ab4d04b897380e1be32a0b06b0797cd2084e4325e6f19438fa00a06082a811ccf5501822da14403420004a2165e44d3b1000c74e2bee295a20e2b2a8a1f0ae9d2dad66d1a794e8bf54e1b7385dc0431c5062b5939377ff7fcdd3ea805adedde93990cc88aace53533d80a
+    publicKey: 04a2165e44d3b1000c74e2bee295a20e2b2a8a1f0ae9d2dad66d1a794e8bf54e1b7385dc0431c5062b5939377ff7fcdd3ea805adedde93990cc88aace53533d80a
+
+mybatis-plus:
+  configuration:
+    #开启控制台 SQL 日志打印
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+logging:
+  config: classpath:logback-spring.xml
+  level:
+    com.sctelcp: debug
+#天翼视联
+see_link:
+  pro_domain: https://vcp.21cn.com
+  call_backurl: http://218.89.82.92:19002/e-urban-management/seekLink/callback
+#小程序
+wechat:
+  loginUrl: https://api.weixin.qq.com/sns/jscode2session
+  appId: wx99076a50de176df3 #微信开放平台管理中心的第三方平台详情页中可以查看的AppID # wx6011016e94da1ae5
+  appSecret: 92313b54e8767f0cce26727df1c0a5c4 #微信开放平台管理中心的第三方平台详情页中可以查看的AppSecret # 01f7a2259fda4a1f88a4545be122343c
+  ticketKey: COMPONENT_TICKET #存储redis中微信小程序componentTicket的key
+  tokenUrl: https://api.weixin.qq.com/cgi-bin/token #获取小程序access_token的接口url
+  tokenKey: COMPONENT_ACCESS_TOKEN #存储redis中微信小程序component_access_token的key
+  phoneNumberUrl: https://api.weixin.qq.com/wxa/business/getuserphonenumber #获取微信授权手机号
